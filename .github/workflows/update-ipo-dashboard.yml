@@ -1,0 +1,46 @@
+name: Update IPO GMP Dashboard
+
+on:
+  schedule:
+    # Mon-Fri every 3 hours during Indian market window (~09:30, 12:30, 15:30, 18:30 IST)
+    - cron: "0 4,7,10,13 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch live IPOs & generate predictions
+        run: python live_ipo_gmp_predictor.py --include-closed --save-csv live_predictions.csv
+
+      - name: Rebuild standalone heatmap dashboard
+        run: |
+          python generate_dashboard.py --out index.html
+          cp index.html ipo_dashboard.html
+
+      - name: Commit & push updated snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live_predictions.csv index.html ipo_dashboard.html
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update live IPO GMP predictions & dashboard"
+            git push
+          fi
