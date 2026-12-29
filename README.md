@@ -60,10 +60,10 @@ Benchmarked chronologically via `TimeSeriesSplit(5)` on **1,219 real Indian IPOs
 
 ## GitHub Pages & Auto-Refresh
 
-1. Push this repository to GitHub.
-2. Go to **Settings → Pages → Build and deployment**, set **Source** to **Deploy from a branch**, pick `main` / `/ (root)`, and save.
+1. Push this repository to GitHub (default branch `main`).
+2. Go to **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions** *(no manual branch redeploys needed!)*.
 3. Go to **Settings → Actions → General → Workflow permissions** and ensure **Read and write permissions** is enabled.
-4. The workflow in `.github/workflows/update-ipo-dashboard.yml` runs automatically on weekdays and can also be triggered manually via **Actions → Update IPO GMP Dashboard → Run workflow**.
+4. The workflow in `.github/workflows/update-ipo-dashboard.yml` runs automatically **every hour Mon–Fri (09:30 AM – 07:30 PM IST)**, commits updated data, and **deploys directly to GitHub Pages** — you can also trigger it anytime via **Actions → Update & Deploy IPO GMP Dashboard → Run workflow**.
 
 ## Data Sources
 

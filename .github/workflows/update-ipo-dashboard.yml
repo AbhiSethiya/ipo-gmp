@@ -1,16 +1,30 @@
-name: Update IPO GMP Dashboard
+name: Update & Deploy IPO GMP Dashboard
 
 on:
   schedule:
-    # Mon-Fri every 3 hours during Indian market window (~09:30, 12:30, 15:30, 18:30 IST)
-    - cron: "0 4,7,10,13 * * 1-5"
+    # Mon-Fri hourly during Indian market hours (09:30 AM to 07:30 PM IST)
+    - cron: "0 4-14 * * 1-5"
+  push:
+    branches:
+      - main
+    paths:
+      - "live_ipo_gmp_predictor.py"
+      - "generate_dashboard.py"
+      - "requirements.txt"
+      - ".github/workflows/update-ipo-dashboard.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-update"
+  cancel-in-progress: false
 
 jobs:
-  update:
+  build-and-update:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -44,3 +58,25 @@ jobs:
             git commit -m "chore: update live IPO GMP predictions & dashboard"
             git push
           fi
+
+      - name: Prepare GitHub Pages artifact
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          cp live_predictions.csv _site/live_predictions.csv
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build-and-update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

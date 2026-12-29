@@ -278,21 +278,24 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <title>IPO GMP Heatmap — Indian IPO Predictor</title>
   <style>
     :root {
-      --bg: #ffffff;
+      --bg: #f2f2f7;
       --surface: #ffffff;
-      --surface-alt: #f8f9fd;
-      --border: #e0e3eb;
-      --border-strong: #c8cdd8;
-      --text: #131722;
-      --muted: #6a6d78;
-      --chip-bg: #f0f3fa;
-      --r3: #b22833;
-      --r2: #f23645;
-      --r1: #f77c80;
-      --n0: #c3c8d1;
-      --g1: #4da36f;
-      --g2: #08995a;
-      --g3: #066039;
+      --surface-alt: #ffffff;
+      --sheet-bg: #f2f2f7;
+      --border: rgba(60, 60, 67, 0.12);
+      --border-strong: rgba(60, 60, 67, 0.22);
+      --text: #1c1c1e;
+      --muted: #6c6c70;
+      --chip-bg: #e5e5ea;
+      --apple-blue: #007aff;
+      --r3: #a8202c;
+      --r2: #d93644;
+      --r1: #e3727b;
+      --n0: #8e8e93;
+      --g1: #4ba670;
+      --g2: #248a3d;
+      --g3: #15612b;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; }
@@ -301,16 +304,23 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      letter-spacing: 0;
+      font-optical-sizing: auto;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .app {
       display: flex;
       flex-direction: column;
       min-height: 100vh;
-      padding: 16px 20px 18px;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 22px 24px 26px;
     }
 
     /* Title */
@@ -319,32 +329,44 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      padding: 0 2px;
       flex-wrap: wrap;
     }
     .top-title-row h1 {
       margin: 0;
-      font-size: 26px;
+      font-size: 32px;
+      line-height: 1.06;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.028em;
+      font-optical-sizing: auto;
       color: var(--text);
     }
     .top-meta {
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--muted);
+      letter-spacing: -0.005em;
     }
 
-    /* TradingView Toolbar */
+    /* Apple Frosted-Glass Toolbar */
     .toolbar {
+      position: sticky;
+      top: 10px;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 7px 10px;
+      padding: 8px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      margin-bottom: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
     .tb-left, .tb-right {
@@ -359,15 +381,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       align-items: center;
       gap: 5px;
       border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 4px 8px;
+      border-radius: 9px;
+      padding: 5px 9px;
       font-size: 13px;
       color: var(--text);
       background: transparent;
       cursor: pointer;
+      transition: background 0.18s var(--ease-spring);
     }
-    .tb-select-wrap:hover { background: var(--chip-bg); }
-    .tb-select-wrap svg { width: 15px; height: 15px; stroke: var(--muted); flex-shrink: 0; }
+    .tb-select-wrap:hover { background: rgba(0, 0, 0, 0.05); }
+    .tb-select-wrap svg { width: 14px; height: 14px; stroke: var(--muted); flex-shrink: 0; }
     .tb-select-wrap select {
       border: none;
       background: transparent;
@@ -375,6 +398,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       cursor: pointer;
       outline: none;
       padding-right: 4px;
@@ -382,38 +406,90 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     .tb-sep {
       width: 1px;
-      height: 20px;
+      height: 18px;
       background: var(--border);
       margin: 0 2px;
     }
 
     .tb-search {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 9px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 6px 11px;
       font-size: 12.5px;
       color: var(--text);
-      width: 155px;
+      background: rgba(118, 118, 128, 0.12);
+      width: 162px;
       outline: none;
       font-family: inherit;
+      transition: background 0.18s ease, box-shadow 0.18s ease, width 0.22s var(--ease-spring);
     }
-    .tb-search:focus { border-color: #2962ff; }
+    .tb-search::placeholder { color: var(--muted); }
+    .tb-search:focus {
+      background: #ffffff;
+      border-color: rgba(0, 122, 255, 0.55);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+      width: 192px;
+    }
+
+    /* Apple Segmented Control with sliding spring pill */
+    .seg-control {
+      position: relative;
+      display: inline-flex;
+      background: rgba(118, 118, 128, 0.12);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 0;
+    }
+    .seg-indicator {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 2px;
+      border-radius: 7px;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.13), 0 0 1px rgba(0, 0, 0, 0.08);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.005em;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: color 0.15s ease, transform 100ms ease-out;
+    }
+    .seg-btn:active { transform: scale(0.96); }
+    .seg-btn.active {
+      color: var(--text);
+    }
 
     .tb-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: #ffffff;
       color: var(--text);
-      border-radius: 6px;
-      padding: 5px 9px;
-      font-size: 12.5px;
+      border-radius: 9px;
+      padding: 5px 11px;
+      font-size: 12px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       cursor: pointer;
       font-family: inherit;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: all 0.18s var(--ease-spring);
     }
     .tb-btn:hover { background: var(--chip-bg); }
+    .tb-btn:active { transform: scale(0.96); transition: transform 100ms ease-out; }
     .tb-btn.active {
       background: var(--text);
       color: #fff;
@@ -424,26 +500,31 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .legend-bar {
       display: inline-flex;
       align-items: stretch;
-      border-radius: 4px;
+      border-radius: 7px;
       overflow: hidden;
-      font-size: 10.5px;
-      font-weight: 700;
+      font-size: 10px;
+      font-weight: 600;
       color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
     }
     .legend-step {
-      padding: 4px 7px;
-      min-width: 39px;
+      padding: 5px 7px;
+      min-width: 38px;
       text-align: center;
       line-height: 1;
     }
 
-    /* Heatmap Canvas */
+    /* Heatmap Canvas Card */
     .heatmap-shell {
       position: relative;
       width: 100%;
       flex: 1 1 auto;
       min-height: 580px;
       background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
     }
 
     .group-header {
@@ -451,9 +532,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 4px;
-      padding: 0 4px;
-      font-size: 12px;
-      font-weight: 700;
+      padding: 0 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
@@ -462,7 +544,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       user-select: none;
     }
     .group-header .chev { color: var(--muted); font-weight: 400; font-size: 13px; }
-    .group-header .gcount { color: var(--muted); font-weight: 500; font-size: 11px; margin-left: 3px; }
+    .group-header .gcount { color: var(--muted); font-weight: 500; font-size: 11px; margin-left: 2px; }
 
     .tile {
       position: absolute;
@@ -474,16 +556,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       color: #ffffff;
       cursor: pointer;
       overflow: hidden;
-      padding: 3px;
-      border: 1.5px solid #ffffff;
-      transition: filter 0.1s ease, z-index 0s;
+      padding: 4px;
+      border: 2.5px solid #ffffff;
+      border-radius: 10px;
+      transition: filter 110ms ease-out;
       user-select: none;
     }
     .tile:hover {
-      filter: brightness(0.93);
-      outline: 2px solid #131722;
-      outline-offset: -2px;
-      z-index: 20;
+      filter: brightness(0.91);
+      outline: 2px solid rgba(255, 255, 255, 0.92);
+      outline-offset: -3.5px;
+      z-index: 25;
+    }
+    .tile:active {
+      filter: brightness(0.84);
+      transition: filter 60ms ease-out;
     }
 
     .tile-badge {
@@ -491,20 +578,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.96);
       color: var(--text);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
       flex-shrink: 0;
       line-height: 1;
     }
 
     .tile-ticker {
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      line-height: 1.1;
-      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -513,7 +599,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     .tile-pct {
       font-weight: 600;
-      line-height: 1.12;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
       opacity: 0.96;
       white-space: nowrap;
     }
@@ -522,43 +609,45 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       font-weight: 500;
       opacity: 0.88;
       white-space: nowrap;
-      line-height: 1.1;
+      line-height: 1.15;
     }
 
     .tile-tag {
       position: absolute;
-      top: 5px;
-      right: 5px;
+      top: 7px;
+      right: 7px;
       font-size: 9px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: 0.04em;
-      padding: 1px 5px;
-      border-radius: 3px;
-      background: rgba(19, 23, 34, 0.28);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.22);
       color: #ffffff;
       text-transform: uppercase;
     }
 
-    /* Hover Tooltip */
+    /* Lightweight crisp Tooltip (zero blur cost while tracking cursor) */
     .tooltip {
       position: fixed;
       pointer-events: none;
       z-index: 90;
       background: #ffffff;
       color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 10px 12px;
-      box-shadow: 0 8px 24px rgba(19, 23, 34, 0.14);
-      min-width: 220px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+      min-width: 228px;
       font-size: 12px;
       display: none;
     }
     .tt-head {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
+      gap: 9px;
+      margin-bottom: 7px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
     }
     .tt-dot {
       width: 10px;
@@ -566,24 +655,25 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       border-radius: 50%;
       flex-shrink: 0;
     }
-    .tt-name { font-weight: 700; font-size: 13px; }
+    .tt-name { font-weight: 600; font-size: 13px; letter-spacing: -0.01em; }
     .tt-sub { color: var(--muted); font-size: 11px; }
     .tt-row {
       display: flex;
       justify-content: space-between;
       gap: 14px;
-      padding: 2px 0;
+      padding: 2.5px 0;
     }
     .tt-row span:first-child { color: var(--muted); }
     .tt-row span:last-child { font-weight: 600; }
 
-    /* List View Fallback */
+    /* List View */
     .list-view {
       display: none;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 18px;
       overflow-x: auto;
-      background: #fff;
+      background: #ffffff;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.05);
     }
     .list-view table {
       width: 100%;
@@ -591,7 +681,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       font-size: 13px;
     }
     .list-view th, .list-view td {
-      padding: 10px 12px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       text-align: left;
       white-space: nowrap;
@@ -599,23 +689,28 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .list-view th {
       color: var(--muted);
       font-size: 11px;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      background: var(--surface-alt);
+      background: rgba(245, 245, 247, 0.85);
       cursor: pointer;
     }
     .list-view th.num, .list-view td.num { text-align: right; }
-    .list-view tbody tr { cursor: pointer; }
+    .list-view tbody tr {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
     .list-view tbody tr:hover { background: var(--chip-bg); }
+    .list-view tbody tr:last-child td { border-bottom: none; }
 
     .pill-val {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
       color: #fff;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 12px;
-      min-width: 64px;
+      min-width: 66px;
       text-align: center;
     }
 
@@ -626,53 +721,73 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-top: 10px;
+      margin-top: 12px;
+      padding: 0 4px;
       font-size: 11.5px;
       color: var(--muted);
     }
 
-    /* Full Detail Modal (same TradingView crisp white/red/green aesthetic!) */
+    /* Apple Fluid Sheet Modal — 60/120fps compositor-only (transform + opacity) */
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(19, 23, 34, 0.42);
+      background: rgba(0, 0, 0, 0.32);
+      opacity: 0;
       z-index: 120;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 20px;
+      touch-action: none;
+      will-change: opacity;
     }
     .backdrop.open { display: flex; }
 
     .modal {
       width: 100%;
-      max-width: 780px;
+      max-width: 790px;
       max-height: 92vh;
       overflow-y: auto;
-      background: #ffffff;
+      background: var(--sheet-bg);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 20px 56px rgba(19, 23, 34, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 22px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.22);
+      transform-origin: center center;
+      opacity: 0;
+      will-change: transform, opacity;
     }
-    .modal-wide { max-width: 900px; }
+    .modal-wide { max-width: 920px; }
+
+    .sheet-grabber {
+      width: 36px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(60, 60, 67, 0.24);
+      margin: 0 auto 10px;
+      pointer-events: none;
+    }
 
     .modal-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 16px 20px;
+      padding: 12px 22px 15px;
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       background: #ffffff;
       z-index: 5;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
     }
+    .modal-top:active { cursor: grabbing; }
     .modal-identity {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 14px;
       min-width: 0;
     }
     .modal-logo {
@@ -683,15 +798,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       align-items: center;
       justify-content: center;
       color: #ffffff;
-      font-weight: 800;
-      font-size: 18px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
       flex-shrink: 0;
     }
     .modal-title {
       margin: 0;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 700;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.025em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -700,80 +817,87 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 3px;
+      margin-top: 4px;
       flex-wrap: wrap;
     }
     .tag {
       font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
+      font-weight: 600;
+      padding: 2.5px 8px;
+      border-radius: 999px;
       background: var(--chip-bg);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid transparent;
     }
-    .tag-open { background: #fff5e5; color: #9a5700; border-color: #f4d098; }
-    .tag-closed { background: #edf3ff; color: #1d4ed8; border-color: #c7d9fc; }
+    .tag-open { background: rgba(255, 149, 0, 0.14); color: #b25e00; }
+    .tag-closed { background: rgba(0, 122, 255, 0.12); color: #0055b3; }
 
     .modal-nav {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-shrink: 0;
     }
     .icon-btn {
       width: 32px;
       height: 32px;
-      border: 1px solid var(--border);
-      background: #fff;
+      border: none;
+      background: var(--chip-bg);
       color: var(--text);
-      border-radius: 6px;
+      border-radius: 50%;
       cursor: pointer;
       font-size: 15px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: background 0.16s ease, transform 0.14s ease;
     }
-    .icon-btn:hover { background: var(--chip-bg); }
+    .icon-btn:hover { background: #e5e5ea; }
+    .icon-btn:active { transform: scale(0.92); }
 
     .hero-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 1px;
-      background: var(--border);
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      padding: 18px 22px 4px;
+      background: var(--sheet-bg);
     }
     .hero-cell {
-      padding: 15px 18px;
+      padding: 14px 16px;
       background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid var(--border);
     }
-    .hero-cell.colored { color: #ffffff; }
+    .hero-cell.colored {
+      color: #ffffff;
+      border-color: transparent;
+    }
     .hero-k {
-      font-size: 11px;
+      font-size: 10.5px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      font-weight: 700;
+      font-weight: 600;
       opacity: 0.85;
       margin-bottom: 4px;
     }
     .hero-v {
       font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-weight: 700;
+      letter-spacing: -0.025em;
       line-height: 1.1;
     }
     .hero-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       margin-top: 3px;
       opacity: 0.9;
     }
 
     .modal-body {
-      padding: 18px 20px 22px;
+      padding: 16px 22px 24px;
     }
     .sec-title {
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
@@ -790,46 +914,47 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       gap: 1px;
       background: var(--border);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 14px;
       overflow: hidden;
     }
     .dg-cell {
-      background: #fff;
-      padding: 11px 13px;
+      background: var(--surface-alt);
+      padding: 12px 14px;
     }
-    .dg-k { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
-    .dg-v { font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .dg-k { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .dg-v { font-size: 14.5px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
 
     .sub-bars {
       display: grid;
-      gap: 9px;
+      gap: 10px;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px 14px;
+      border-radius: 14px;
+      padding: 14px 16px;
       background: var(--surface-alt);
     }
     .sub-bar-row {
       display: grid;
-      grid-template-columns: 76px 1fr 66px;
+      grid-template-columns: 78px 1fr 68px;
       align-items: center;
       gap: 10px;
       font-size: 12.5px;
     }
     .sub-bar-track {
-      height: 10px;
-      background: #e6e9f2;
-      border-radius: 2px;
+      height: 8px;
+      background: rgba(118, 118, 128, 0.16);
+      border-radius: 999px;
       overflow: hidden;
     }
-    .sub-bar-fill { height: 100%; }
+    .sub-bar-fill { height: 100%; border-radius: 999px; }
 
     .ctx-banner {
       border: 1px solid var(--border);
       border-left: 4px solid var(--g2);
       background: var(--surface-alt);
-      border-radius: 6px;
-      padding: 11px 14px;
+      border-radius: 14px;
+      padding: 13px 16px;
       font-size: 13px;
+      line-height: 1.5;
       color: var(--text);
     }
 
@@ -837,40 +962,70 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 13px;
-      border-radius: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
       background: var(--text);
       color: #ffffff;
       text-decoration: none;
       font-size: 12.5px;
       font-weight: 600;
+      transition: opacity 0.16s ease, transform 0.14s ease;
     }
-    .ext-link:hover { opacity: 0.9; }
+    .ext-link:hover { opacity: 0.88; }
+    .ext-link:active { transform: scale(0.97); }
 
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 16px;
+      gap: 14px;
     }
     .stats-card {
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      background: #fff;
+      border-radius: 14px;
+      padding: 15px 17px;
+      background: var(--surface-alt);
     }
     .stats-card h3 {
       margin: 0 0 8px;
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
     .mini-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .mini-table th, .mini-table td {
-      padding: 7px 8px;
+      padding: 8px 8px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
-    .mini-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .mini-table tr:last-child td { border-bottom: none; }
+    .mini-table th { color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; }
     .mini-table th.num, .mini-table td.num { text-align: right; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile, .modal, .seg-btn, .tb-btn, .tb-search, .icon-btn, .seg-indicator {
+        transition: none !important;
+        animation: none !important;
+      }
+      .tile:hover { transform: none !important; }
+    }
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      .toolbar, .tooltip, .modal-top {
+        background: #ffffff;
+        color: #1d1d1f;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+    @media (prefers-contrast: more) {
+      :root {
+        --border: rgba(0, 0, 0, 0.35);
+        --border-strong: rgba(0, 0, 0, 0.55);
+        --muted: #3a3a3c;
+      }
+      .toolbar, .heatmap-shell, .list-view, .modal, .stats-card, .detail-grid, .hero-cell, .ctx-banner {
+        border-width: 1.5px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -885,9 +1040,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <label class="tb-select-wrap" title="Dataset scope">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
           <select id="scopeSel">
-            <option value="live">Live Active IPOs (9)</option>
-            <option value="recent">2025–2026 Market (452)</option>
-            <option value="all">All Historical 2020–26 (1,219)</option>
+            <option value="live">Live Active IPOs</option>
+            <option value="recent">Recent Market</option>
+            <option value="all">All Historical</option>
           </select>
         </label>
 
@@ -903,7 +1058,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </label>
 
         <label class="tb-select-wrap" title="Tile color metric">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" fill="#f23645" stroke="none"/><rect x="14" y="3" width="7" height="7" fill="#08995a" stroke="none"/><rect x="3" y="14" width="7" height="7" fill="#066039" stroke="none"/><rect x="14" y="14" width="7" height="7" fill="#c3c8d1" stroke="none"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#ff3b30" stroke="none"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#248a3d" stroke="none"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#145e2a" stroke="none"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="#aeaeb2" stroke="none"/></svg>
           <select id="colorSel">
             <option value="pred_gmp_pct">Pred GMP, %</option>
             <option value="market_gmp_pct">Market GMP, %</option>
@@ -929,7 +1084,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       </div>
 
       <div class="tb-right">
-        <button id="viewToggleBtn" class="tb-btn" type="button" title="Toggle heatmap / table">Table</button>
+        <div class="seg-control" role="tablist" aria-label="View mode">
+          <div class="seg-indicator" id="segIndicator"></div>
+          <button id="segHeatmap" class="seg-btn active" type="button">Heatmap</button>
+          <button id="segTable" class="seg-btn" type="button">Table</button>
+        </div>
         <button id="statsBtn" class="tb-btn" type="button" title="Model benchmark & historical stats">Model Stats</button>
         <div class="legend-bar" id="legendBar"></div>
       </div>
@@ -992,8 +1151,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     };
 
     const LOGO_PALETTE = [
-      "#1d4ed8", "#0f766e", "#7c3aed", "#c2410c", "#be123c",
-      "#0369a1", "#4338ca", "#15803d", "#a16207", "#334155"
+      "#007aff", "#34c759", "#5856d6", "#ff9500", "#ff2d55",
+      "#00a9b5", "#af52de", "#ff3b30", "#30b0c7", "#48484a"
     ];
 
     function brandColor(str) {
@@ -1013,10 +1172,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return [-10, -3, -0.5, 0.5, 10, 35];
     }
 
-    const SCALE_COLORS = ["#b22833", "#f23645", "#f77c80", "#c3c8d1", "#4da36f", "#08995a", "#066039"];
+    const SCALE_COLORS = ["#a8202c", "#d93644", "#e3727b", "#8e8e93", "#4ba670", "#248a3d", "#15612b"];
 
     function colorForValue(v) {
-      if (v == null || Number.isNaN(v)) return "#c3c8d1";
+      if (v == null || Number.isNaN(v)) return "#8e8e93";
       const t = getScaleThresholds();
       if (v <= t[0]) return SCALE_COLORS[0];
       if (v <= t[1]) return SCALE_COLORS[1];
@@ -1064,10 +1223,29 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return item[metric] ?? null;
     }
 
+    function getYearBounds() {
+      const years = DATA.historical_ipos.map(d => d.year).filter(Boolean);
+      const minY = years.length ? Math.min(...years) : 2020;
+      const maxY = years.length ? Math.max(...years) : new Date().getFullYear();
+      return { minY, maxY, recentFrom: Math.max(minY, maxY - 1) };
+    }
+
+    function updateScopeLabels() {
+      const { minY, maxY, recentFrom } = getYearBounds();
+      const liveCount = DATA.live_ipos.length;
+      const recentCount = DATA.historical_ipos.filter(d => d.year >= recentFrom).length;
+      const allCount = DATA.historical_ipos.length;
+      const sel = document.getElementById("scopeSel");
+      sel.options[0].textContent = `Live Active IPOs (${liveCount.toLocaleString("en-IN")})`;
+      sel.options[1].textContent = `${recentFrom}–${maxY} Market (${recentCount.toLocaleString("en-IN")})`;
+      sel.options[2].textContent = `All Historical ${minY}–${String(maxY).slice(-2)} (${allCount.toLocaleString("en-IN")})`;
+    }
+
     function getActiveDataset() {
+      const { recentFrom } = getYearBounds();
       let base;
       if (state.scope === "live") base = DATA.live_ipos;
-      else if (state.scope === "recent") base = DATA.historical_ipos.filter(d => d.year >= 2025);
+      else if (state.scope === "recent") base = DATA.historical_ipos.filter(d => d.year >= recentFrom);
       else base = DATA.historical_ipos;
 
       const q = state.search.trim().toLowerCase();
@@ -1241,6 +1419,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           el.dataset.id = item.id;
 
           const minDim = Math.min(t.w, t.h);
+          el.style.borderRadius = minDim < 36 ? "4px" : (minDim < 70 ? "7px" : "10px");
           if (minDim >= 96) {
             const badgeSize = Math.round(Math.min(Math.max(minDim * 0.25, 28), 54));
             const tickSize = Math.round(Math.min(Math.max(minDim * 0.145, 13), 24));
@@ -1269,7 +1448,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           el.addEventListener("mouseenter", (e) => showTooltip(e, item));
           el.addEventListener("mousemove", moveTooltip);
           el.addEventListener("mouseleave", hideTooltip);
-          el.addEventListener("click", () => openDetail(item.id));
+          el.addEventListener("click", () => openDetail(item.id, el));
           frag.appendChild(el);
         }
       }
@@ -1311,7 +1490,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }).join("");
 
       document.querySelectorAll("#listTbody tr").forEach(tr => {
-        tr.addEventListener("click", () => openDetail(tr.dataset.id));
+        tr.addEventListener("click", () => openDetail(tr.dataset.id, tr));
       });
     }
 
@@ -1364,43 +1543,295 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const x0 = x(0);
 
       let svg = `<defs><linearGradient id="tvGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#f23645"/><stop offset="${Math.max(0, Math.min(100, ((0 - lo) / (hi - lo)) * 100))}%" stop-color="#c3c8d1"/><stop offset="100%" stop-color="#08995a"/>
+        <stop offset="0%" stop-color="#ff3b30"/><stop offset="${Math.max(0, Math.min(100, ((0 - lo) / (hi - lo)) * 100))}%" stop-color="#aeaeb2"/><stop offset="100%" stop-color="#248a3d"/>
       </linearGradient></defs>`;
       svg += `<rect x="${padL}" y="30" width="${W - padL - padR}" height="8" rx="4" fill="url(#tvGrad)" opacity="0.35"/>`;
-      svg += `<line x1="${x0}" y1="22" x2="${x0}" y2="46" stroke="#6a6d78" stroke-width="1.5" stroke-dasharray="3 2"/>`;
-      svg += `<text x="${x0}" y="60" text-anchor="middle" fill="#6a6d78" font-size="10.5">0%</text>`;
+      svg += `<line x1="${x0}" y1="22" x2="${x0}" y2="46" stroke="#6e6e73" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      svg += `<text x="${x0}" y="60" text-anchor="middle" fill="#6e6e73" font-size="10.5">0%</text>`;
 
       // 80% empirical range bar
-      svg += `<rect x="${x(item.pred_range_pct[0])}" y="27" width="${Math.max(2, x(item.pred_range_pct[1]) - x(item.pred_range_pct[0]))}" height="14" rx="3" fill="#2962ff" opacity="0.22" stroke="#2962ff" stroke-width="1.2"/>`;
+      svg += `<rect x="${x(item.pred_range_pct[0])}" y="27" width="${Math.max(2, x(item.pred_range_pct[1]) - x(item.pred_range_pct[0]))}" height="14" rx="3" fill="#007aff" opacity="0.22" stroke="#007aff" stroke-width="1.2"/>`;
 
       // Tracker spread bar
       if (item.tracker_pct_range) {
-        svg += `<rect x="${x(item.tracker_pct_range[0])}" y="32" width="${Math.max(2, x(item.tracker_pct_range[1]) - x(item.tracker_pct_range[0]))}" height="4" rx="2" fill="#08995a" opacity="0.75"/>`;
+        svg += `<rect x="${x(item.tracker_pct_range[0])}" y="32" width="${Math.max(2, x(item.tracker_pct_range[1]) - x(item.tracker_pct_range[0]))}" height="4" rx="2" fill="#248a3d" opacity="0.75"/>`;
       }
 
       // Pred point
       const px = x(item.pred_gmp_pct);
-      svg += `<circle cx="${px}" cy="34" r="6" fill="#2962ff" stroke="#fff" stroke-width="2"/>`;
-      svg += `<text x="${px}" y="18" text-anchor="middle" fill="#2962ff" font-size="11" font-weight="700">Pred ${fmtPct(item.pred_gmp_pct, 1)}</text>`;
+      svg += `<circle cx="${px}" cy="34" r="6" fill="#007aff" stroke="#fff" stroke-width="2"/>`;
+      svg += `<text x="${px}" y="18" text-anchor="middle" fill="#007aff" font-size="11" font-weight="700">Pred ${fmtPct(item.pred_gmp_pct, 1)}</text>`;
 
       // Market point
       if (item.market_gmp_pct != null) {
         const mx = x(item.market_gmp_pct);
-        svg += `<rect x="${mx - 5}" y="29" width="10" height="10" transform="rotate(45 ${mx} 34)" fill="#08995a" stroke="#fff" stroke-width="1.8"/>`;
-        svg += `<text x="${mx}" y="68" text-anchor="middle" fill="#066039" font-size="11" font-weight="700">Mkt ${fmtPct(item.market_gmp_pct, 1)}</text>`;
+        svg += `<rect x="${mx - 5}" y="29" width="10" height="10" transform="rotate(45 ${mx} 34)" fill="#248a3d" stroke="#fff" stroke-width="1.8"/>`;
+        svg += `<text x="${mx}" y="68" text-anchor="middle" fill="#145e2a" font-size="11" font-weight="700">Mkt ${fmtPct(item.market_gmp_pct, 1)}</text>`;
       }
 
-      svg += `<text x="${padL}" y="60" text-anchor="start" fill="#6a6d78" font-size="10">${lo}%</text>`;
-      svg += `<text x="${W - padR}" y="60" text-anchor="end" fill="#6a6d78" font-size="10">+${hi}%</text>`;
+      svg += `<text x="${padL}" y="60" text-anchor="start" fill="#6e6e73" font-size="10">${lo}%</text>`;
+      svg += `<text x="${W - padR}" y="60" text-anchor="end" fill="#6e6e73" font-size="10">+${hi}%</text>`;
 
       return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:6px;background:var(--surface-alt);">${svg}</svg>`;
     }
 
-    function openDetail(id) {
+    // --- Apple WWDC Fluid Interface Physics Engine (zero dependencies) ---
+    const reducedMotionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedTransparencyMQ = window.matchMedia("(prefers-reduced-transparency: reduce)");
+    const wantsReducedMotion = () => reducedMotionMQ.matches;
+
+    function project(initialVelocityPxPerSec, decelerationRate = 0.998) {
+      return (initialVelocityPxPerSec / 1000) * decelerationRate / (1 - decelerationRate);
+    }
+
+    function rubberband(overshoot, dimension, constant = 0.55) {
+      const sign = overshoot < 0 ? -1 : 1;
+      const abs = Math.abs(overshoot);
+      return sign * (abs * dimension * constant) / (dimension + constant * abs);
+    }
+
+    function createSpring(initialValue, onUpdate) {
+      let value = initialValue;
+      let velocity = 0;
+      let target = initialValue;
+      let dampingRatio = 1.0;
+      let response = 0.35;
+      let rafId = null;
+      let lastTime = 0;
+      let onRest = null;
+
+      function stop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function step(now) {
+        const frameDt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        // Fixed 120Hz sub-stepping prevents frame-drop overshoot/stutter
+        const subStep = 1 / 120;
+        let remaining = frameDt;
+        const omega = (2 * Math.PI) / Math.max(response, 0.05);
+        const stiffness = omega * omega;
+        const damping = 2 * dampingRatio * omega;
+        let guard = 0;
+        while (remaining > 0 && guard < 6) {
+          const dt = Math.min(remaining, subStep);
+          const accel = -stiffness * (value - target) - damping * velocity;
+          velocity += accel * dt;
+          value += velocity * dt;
+          remaining -= dt;
+          guard++;
+        }
+
+        onUpdate(value);
+
+        if (Math.abs(target - value) < 0.002 && Math.abs(velocity) < 0.02) {
+          value = target;
+          velocity = 0;
+          onUpdate(value);
+          rafId = null;
+          if (onRest) {
+            const cb = onRest;
+            onRest = null;
+            cb();
+          }
+          return;
+        }
+        rafId = requestAnimationFrame(step);
+      }
+
+      return {
+        getValue: () => value,
+        getVelocity: () => velocity,
+        setImmediate(v) {
+          stop();
+          value = v;
+          target = v;
+          velocity = 0;
+          onRest = null;
+          onUpdate(value);
+        },
+        to(nextTarget, opts = {}) {
+          target = nextTarget;
+          dampingRatio = opts.damping ?? 1.0;
+          response = opts.response ?? 0.34;
+          if (typeof opts.velocity === "number") velocity = opts.velocity;
+          onRest = opts.onComplete ?? null;
+          if (wantsReducedMotion()) {
+            this.setImmediate(target);
+            if (opts.onComplete) opts.onComplete();
+            return;
+          }
+          if (rafId === null) {
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(step);
+          }
+        },
+        stop
+      };
+    }
+
+    // Track sheet animation + drag-to-dismiss state per modal
+    const sheets = new Map();
+
+    function ensureSheet(backdropId, modalId, onDismissComplete) {
+      if (sheets.has(backdropId)) return sheets.get(backdropId);
+      const backdrop = document.getElementById(backdropId);
+      const modal = document.getElementById(modalId);
+      const ctx = {
+        backdrop,
+        modal,
+        isOpen: false,
+        isDragging: false,
+        yOffset: 0,
+        originX: "50%",
+        originY: "50%",
+        blurCap: 12,
+        dimCap: 0.34,
+        progressSpring: null,
+        ySpring: null,
+        paint() {
+          // Compositor-only: transform + opacity (zero per-frame blur/repaint lag!)
+          const p = Math.max(0, Math.min(1.06, ctx.progressSpring.getValue()));
+          const pClamped = Math.max(0, Math.min(1, p));
+          const dragFade = Math.max(0.25, 1 - Math.max(0, ctx.yOffset) / 420);
+          const alpha = pClamped * dragFade;
+          const scale = wantsReducedMotion() ? 1 : (0.93 + 0.07 * p);
+          const ty = wantsReducedMotion() ? 0 : ((1 - p) * 16 + ctx.yOffset);
+
+          modal.style.transformOrigin = `${ctx.originX} ${ctx.originY}`;
+          modal.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+          modal.style.opacity = `${Math.max(0, Math.min(1, p * 1.2)).toFixed(3)}`;
+          backdrop.style.opacity = `${alpha.toFixed(3)}`;
+        },
+        open(triggerEl) {
+          if (triggerEl && triggerEl.getBoundingClientRect) {
+            const tr = triggerEl.getBoundingClientRect();
+            const cx = tr.left + tr.width / 2;
+            const cy = tr.top + tr.height / 2;
+            // Anchor scale origin relative to the viewport-centered modal
+            const ox = Math.max(12, Math.min(88, (cx / window.innerWidth) * 100));
+            const oy = Math.max(12, Math.min(88, (cy / window.innerHeight) * 100));
+            ctx.originX = `${ox.toFixed(1)}%`;
+            ctx.originY = `${oy.toFixed(1)}%`;
+          } else {
+            ctx.originX = "50%";
+            ctx.originY = "50%";
+          }
+          backdrop.classList.add("open");
+          ctx.isOpen = true;
+          ctx.ySpring.setImmediate(0);
+          ctx.progressSpring.to(1, { damping: 1.0, response: 0.34 });
+        },
+        close(velocityY = 0) {
+          if (!ctx.isOpen) return;
+          ctx.isOpen = false;
+          // Velocity-aware exit (interruptible if user clicks again mid-flight)
+          ctx.progressSpring.to(0, {
+            damping: 1.0,
+            response: 0.24,
+            velocity: velocityY > 0 ? -Math.min(velocityY / 420, 4.5) : 0,
+            onComplete: () => {
+              if (!ctx.isOpen) {
+                backdrop.classList.remove("open");
+                ctx.ySpring.setImmediate(0);
+                if (onDismissComplete) onDismissComplete();
+              }
+            }
+          });
+        },
+        bindDrag(handleEl) {
+          if (!handleEl) return;
+          let activePointer = null;
+          let startY = 0;
+          let startOffset = 0;
+          let samples = [];
+
+          handleEl.addEventListener("pointerdown", (e) => {
+            if (e.target.closest("button, a")) return;
+            if (wantsReducedMotion()) return;
+            activePointer = e.pointerId;
+            handleEl.setPointerCapture(e.pointerId);
+            ctx.isDragging = true;
+            ctx.ySpring.stop();
+            startY = e.clientY;
+            startOffset = ctx.yOffset;
+            samples = [{ y: e.clientY, t: performance.now() }];
+          });
+
+          handleEl.addEventListener("pointermove", (e) => {
+            if (e.pointerId !== activePointer) return;
+            const rawDelta = e.clientY - startY;
+            const rawOffset = startOffset + rawDelta;
+            // Rubber-band when pulling upward past the natural resting position (0)
+            ctx.yOffset = rawOffset < 0
+              ? rubberband(rawOffset, Math.max(modal.offsetHeight, 360), 0.55)
+              : rawOffset;
+            const now = performance.now();
+            samples.push({ y: e.clientY, t: now });
+            while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
+            ctx.paint();
+          });
+
+          function release(e) {
+            if (e.pointerId !== activePointer) return;
+            activePointer = null;
+            ctx.isDragging = false;
+            const first = samples[0];
+            const last = samples[samples.length - 1];
+            const dt = last && first ? Math.max((last.t - first.t) / 1000, 0.016) : 0.016;
+            const velocityY = last && first ? (last.y - first.y) / dt : 0; // px/s
+            const projected = ctx.yOffset + project(velocityY, 0.996);
+
+            if (projected > 155 || ctx.yOffset > 130) {
+              ctx.close(Math.max(velocityY, 320));
+            } else {
+              // Snap back home with velocity handoff & gentle momentum damping
+              ctx.ySpring.to(0, { damping: 0.82, response: 0.32, velocity: velocityY });
+            }
+          }
+
+          handleEl.addEventListener("pointerup", release);
+          handleEl.addEventListener("pointercancel", release);
+        }
+      };
+
+      ctx.progressSpring = createSpring(0, () => ctx.paint());
+      ctx.ySpring = createSpring(0, (v) => {
+        ctx.yOffset = v;
+        ctx.paint();
+      });
+      sheets.set(backdropId, ctx);
+      return ctx;
+    }
+
+    // Sliding spring pill for segmented control
+    const segSpring = createSpring(0, (x) => {
+      const ind = document.getElementById("segIndicator");
+      if (ind) ind.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+    });
+
+    function syncSegmentedIndicator(immediate = false) {
+      const activeBtn = state.viewMode === "heatmap"
+        ? document.getElementById("segHeatmap")
+        : document.getElementById("segTable");
+      const ind = document.getElementById("segIndicator");
+      if (!activeBtn || !ind) return;
+      const targetX = activeBtn.offsetLeft - 2;
+      ind.style.width = `${activeBtn.offsetWidth}px`;
+      if (immediate) segSpring.setImmediate(targetX);
+      else segSpring.to(targetX, { damping: 0.88, response: 0.28 });
+    }
+
+    function openDetail(id, triggerEl = null) {
       const item = state.renderedItems.find(d => d.id === id)
         || DATA.live_ipos.find(d => d.id === id)
         || DATA.historical_ipos.find(d => d.id === id);
       if (!item) return;
+      const wasOpen = state.activeId !== null;
       state.activeId = item.id;
       hideTooltip();
 
@@ -1418,23 +1849,28 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
       const modal = document.getElementById("detailModal");
       modal.innerHTML = `
-        <div class="modal-top">
-          <div class="modal-identity">
-            <div class="modal-logo" style="background:${brandColor(item.ipo_name)}">${item.initials}</div>
-            <div style="min-width:0;">
-              <h2 class="modal-title">${item.ipo_name}</h2>
-              <div class="modal-tags">
-                <span class="tag">${item.ticker}</span>
-                <span class="tag">${item.ipo_type}</span>
-                <span class="tag ${item.status === "Open" ? "tag-open" : (item.status === "Closed" ? "tag-closed" : "")}">${item.status}</span>
-                ${item.listing_date ? `<span class="tag">Listed ${item.listing_date}</span>` : ""}
+        <div class="modal-top" id="detailDragHandle">
+          <div style="width:100%;">
+            <div class="sheet-grabber" style="margin:0 auto 10px;"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div class="modal-identity">
+                <div class="modal-logo" style="background:${brandColor(item.ipo_name)}">${item.initials}</div>
+                <div style="min-width:0;">
+                  <h2 class="modal-title">${item.ipo_name}</h2>
+                  <div class="modal-tags">
+                    <span class="tag">${item.ticker}</span>
+                    <span class="tag">${item.ipo_type}</span>
+                    <span class="tag ${item.status === "Open" ? "tag-open" : (item.status === "Closed" ? "tag-closed" : "")}">${item.status}</span>
+                    ${item.listing_date ? `<span class="tag">Listed ${item.listing_date}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <div class="modal-nav">
+                <button class="icon-btn" id="prevIpoBtn" title="Previous IPO (←)">‹</button>
+                <button class="icon-btn" id="nextIpoBtn" title="Next IPO (→)">›</button>
+                <button class="icon-btn" id="closeDetailBtn" title="Close (Esc)">✕</button>
               </div>
             </div>
-          </div>
-          <div class="modal-nav">
-            <button class="icon-btn" id="prevIpoBtn" title="Previous IPO (←)">‹</button>
-            <button class="icon-btn" id="nextIpoBtn" title="Next IPO (→)">›</button>
-            <button class="icon-btn" id="closeDetailBtn" title="Close (Esc)">✕</button>
           </div>
         </div>
 
@@ -1489,10 +1925,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <div class="section-block">
             <h3 class="sec-title">Subscription Breakdown</h3>
             <div class="sub-bars">
-              ${subBar("QIB", item.qib_sub, "#066039")}
-              ${subBar("NII / HNI", item.nii_sub, "#08995a")}
+              ${subBar("QIB", item.qib_sub, "#145e2a")}
+              ${subBar("NII / HNI", item.nii_sub, "#248a3d")}
               ${subBar("Retail", item.retail_sub, "#4da36f")}
-              ${subBar("Total", item.total_sub, "#2962ff")}
+              ${subBar("Total", item.total_sub, "#007aff")}
             </div>
           </div>` : ""}
 
@@ -1511,8 +1947,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
       `;
 
-      document.getElementById("detailBackdrop").classList.add("open");
-      document.getElementById("closeDetailBtn").onclick = closeDetail;
+      const sheet = ensureSheet("detailBackdrop", "detailModal", () => {
+        state.activeId = null;
+      });
+      sheet.bindDrag(document.getElementById("detailDragHandle"));
+      if (!wasOpen) sheet.open(triggerEl);
+      document.getElementById("closeDetailBtn").onclick = () => closeDetail();
       document.getElementById("prevIpoBtn").onclick = () => stepDetail(-1);
       document.getElementById("nextIpoBtn").onclick = () => stepDetail(1);
     }
@@ -1526,7 +1966,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
 
     function closeDetail() {
-      document.getElementById("detailBackdrop").classList.remove("open");
+      const sheet = sheets.get("detailBackdrop");
+      if (sheet) sheet.close();
       state.activeId = null;
     }
 
@@ -1539,7 +1980,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       let svg = "";
       for (let t = 0; t <= maxV; t += step) {
         svg += `<line x1="${padL}" y1="${y(t)}" x2="${W - padR}" y2="${y(t)}" stroke="#e0e3eb" stroke-dasharray="3 2"/>`;
-        svg += `<text x="${padL - 6}" y="${y(t) + 3}" text-anchor="end" fill="#6a6d78" font-size="9.5">${labelsFmt(t)}</text>`;
+        svg += `<text x="${padL - 6}" y="${y(t) + 3}" text-anchor="end" fill="#6e6e73" font-size="9.5">${labelsFmt(t)}</text>`;
       }
       const slot = iW / items.length;
       const bw = slot * 0.34;
@@ -1549,14 +1990,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           const total = d[keys[0]] + d[keys[1]];
           svg += `<rect x="${gx + 4}" y="${y(d[keys[0]])}" width="${bw * 1.6}" height="${Math.max(1, y(0) - y(d[keys[0]]))}" fill="${colors.c[0]}"/>`;
           svg += `<rect x="${gx + 4}" y="${y(total)}" width="${bw * 1.6}" height="${Math.max(0, y(d[keys[0]]) - y(total))}" fill="${colors.c[1]}"/>`;
-          svg += `<text x="${gx + 4 + bw * 0.8}" y="${y(total) - 4}" text-anchor="middle" fill="#131722" font-size="9" font-weight="700">${total}</text>`;
+          svg += `<text x="${gx + 4 + bw * 0.8}" y="${y(total) - 4}" text-anchor="middle" fill="#1d1d1f" font-size="9" font-weight="700">${total}</text>`;
         } else {
           keys.forEach((k, ki) => {
             svg += `<rect x="${gx + ki * (bw + 2)}" y="${y(d[k])}" width="${bw}" height="${Math.max(1, y(0) - y(d[k]))}" fill="${colors.c[ki]}"/>`;
           });
         }
-        svg += `<text x="${padL + i * slot + slot / 2}" y="${H - 22}" text-anchor="middle" fill="#131722" font-size="9.5" font-weight="700">${d.bucket || d.year}</text>`;
-        svg += `<text x="${padL + i * slot + slot / 2}" y="${H - 9}" text-anchor="middle" fill="#6a6d78" font-size="8.5">${d.count !== undefined && d.bucket ? "n=" + d.count : "med " + d.med_gmp + "%"}</text>`;
+        svg += `<text x="${padL + i * slot + slot / 2}" y="${H - 22}" text-anchor="middle" fill="#1d1d1f" font-size="9.5" font-weight="700">${d.bucket || d.year}</text>`;
+        svg += `<text x="${padL + i * slot + slot / 2}" y="${H - 9}" text-anchor="middle" fill="#6e6e73" font-size="8.5">${d.count !== undefined && d.bucket ? "n=" + d.count : "med " + d.med_gmp + "%"}</text>`;
       });
       return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${svg}</svg>`;
     }
@@ -1565,15 +2006,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const m = DATA.model_summary;
       const c = DATA.calibration;
       document.getElementById("statsModal").innerHTML = `
-        <div class="modal-top">
-          <div>
-            <h2 class="modal-title">Model Benchmark &amp; Historical Calibration</h2>
-            <div class="top-meta">Trained on ${m.n_samples.toLocaleString("en-IN")} real Indian IPOs (${m.n_mainboard} Mainboard, ${m.n_sme} SME | ${m.date_min} to ${m.date_max})</div>
+        <div class="modal-top" id="statsDragHandle">
+          <div style="width:100%;">
+            <div class="sheet-grabber" style="margin:0 auto 10px;"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div>
+                <h2 class="modal-title">Model Benchmark &amp; Historical Calibration</h2>
+                <div class="top-meta">Trained on ${m.n_samples.toLocaleString("en-IN")} real Indian IPOs (${m.n_mainboard} Mainboard, ${m.n_sme} SME | ${m.date_min} to ${m.date_max})</div>
+              </div>
+              <button class="icon-btn" id="closeStatsBtn">✕</button>
+            </div>
           </div>
-          <button class="icon-btn" id="closeStatsBtn">✕</button>
         </div>
         <div class="hero-strip">
-          <div class="hero-cell colored" style="background:#08995a">
+          <div class="hero-cell colored" style="background:#248a3d">
             <div class="hero-k">Best GMP Model</div>
             <div class="hero-v">${m.best_model}</div>
             <div class="hero-sub">MAE ${m.gmp_metrics[0].mae_pct}% · R² ${m.gmp_metrics[0].r2}</div>
@@ -1599,11 +2045,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div class="stats-grid">
               <div class="stats-card">
                 <h3>Subscription Bucket vs Median GMP &amp; Listing (%)</h3>
-                ${buildBarChartSvg(DATA.sub_buckets, ["med_gmp", "med_list"], { c: ["#2962ff", "#08995a"], stacked: false }, v => v + "%")}
+                ${buildBarChartSvg(DATA.sub_buckets, ["med_gmp", "med_list"], { c: ["#007aff", "#248a3d"], stacked: false }, v => v + "%")}
               </div>
               <div class="stats-card">
                 <h3>Historical IPOs by Year (Mainboard + SME)</h3>
-                ${buildBarChartSvg(DATA.yearly, ["mainboard", "sme"], { c: ["#2962ff", "#08995a"], stacked: true }, v => v)}
+                ${buildBarChartSvg(DATA.yearly, ["mainboard", "sme"], { c: ["#007aff", "#248a3d"], stacked: true }, v => v)}
               </div>
             </div>
           </div>
@@ -1618,8 +2064,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           </div>
         </div>
       `;
-      document.getElementById("statsBackdrop").classList.add("open");
-      document.getElementById("closeStatsBtn").onclick = () => document.getElementById("statsBackdrop").classList.remove("open");
+      const statsSheet = ensureSheet("statsBackdrop", "statsModal");
+      statsSheet.bindDrag(document.getElementById("statsDragHandle"));
+      statsSheet.open(document.getElementById("statsBtn"));
+      document.getElementById("closeStatsBtn").onclick = () => statsSheet.close();
     }
 
     function renderAll() {
@@ -1663,10 +2111,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     document.getElementById("colorSel").addEventListener("change", (e) => { state.colorMetric = e.target.value; renderAll(); });
     document.getElementById("groupSel").addEventListener("change", (e) => { state.groupBy = e.target.value; renderAll(); });
     document.getElementById("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderAll(); });
-    document.getElementById("viewToggleBtn").addEventListener("click", (e) => {
-      state.viewMode = state.viewMode === "heatmap" ? "table" : "heatmap";
-      e.target.textContent = state.viewMode === "heatmap" ? "Table" : "Heatmap";
-      e.target.classList.toggle("active", state.viewMode === "table");
+    document.getElementById("segHeatmap").addEventListener("click", () => {
+      state.viewMode = "heatmap";
+      document.getElementById("segHeatmap").classList.add("active");
+      document.getElementById("segTable").classList.remove("active");
+      syncSegmentedIndicator();
+      renderAll();
+    });
+    document.getElementById("segTable").addEventListener("click", () => {
+      state.viewMode = "table";
+      document.getElementById("segTable").classList.add("active");
+      document.getElementById("segHeatmap").classList.remove("active");
+      syncSegmentedIndicator();
       renderAll();
     });
     document.getElementById("statsBtn").addEventListener("click", openStats);
@@ -1684,13 +2140,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       if (e.target.id === "detailBackdrop") closeDetail();
     });
     document.getElementById("statsBackdrop").addEventListener("click", (e) => {
-      if (e.target.id === "statsBackdrop") e.target.classList.remove("open");
+      if (e.target.id === "statsBackdrop") {
+        const s = sheets.get("statsBackdrop");
+        if (s) s.close();
+      }
     });
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeDetail();
-        document.getElementById("statsBackdrop").classList.remove("open");
+        const s = sheets.get("statsBackdrop");
+        if (s) s.close();
       } else if (state.activeId && e.key === "ArrowRight") {
         stepDetail(1);
       } else if (state.activeId && e.key === "ArrowLeft") {
@@ -1701,10 +2161,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     let resizeTimer;
     window.addEventListener("resize", () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { if (state.viewMode === "heatmap") renderHeatmap(); }, 90);
+      resizeTimer = setTimeout(() => {
+        syncSegmentedIndicator(true);
+        if (state.viewMode === "heatmap") renderHeatmap();
+      }, 90);
     });
 
+    updateScopeLabels();
     renderAll();
+    requestAnimationFrame(() => syncSegmentedIndicator(true));
   </script>
 </body>
 </html>
